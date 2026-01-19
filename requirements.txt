@@ -1,0 +1,34 @@
+# Bot Telegram
+python-telegram-bot==20.7
+python-telegram-bot[job-queue]==20.7
+
+# FastAPI e servidor
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Banco de dados
+sqlalchemy==2.0.23
+alembic==1.12.1
+psycopg2-binary==2.9.9
+
+# Integração Efipay
+requests==2.31.0
+cryptography==41.0.7
+
+# Utilitários
+python-dotenv==1.0.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+python-dateutil==2.8.2
+schedule==1.2.0
+
+# Logging e monitoramento
+loguru==0.7.2
+
+# QR Code para PIX
+qrcode[pil]==7.4.2
+Pillow==10.1.0
+
+# Validação e segurança
+pyjwt==2.8.0

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOTVIX - Painel Administrativo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1><i class="fas fa-robot"></i> BOTVIX</h1>
+            <p>Painel Administrativo</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="usuarios">
+                <i class="fas fa-users"></i>
+                <span>Usuários</span>
+            </a>
+            <a href="#" class="nav-item" data-page="assinaturas">
+                <i class="fas fa-id-card"></i>
+                <span>Assinaturas</span>
+            </a>
+            <a href="#" class="nav-item" data-page="pagamentos">
+                <i class="fas fa-credit-card"></i>
+                <span>Pagamentos</span>
+            </a>
+            <a href="#" class="nav-item" data-page="conteudos">
+                <i class="fas fa-file-alt"></i>
+                <span>Conteúdos</span>
+            </a>
+            <a href="#" class="nav-item" data-page="planos">
+                <i class="fas fa-tags"></i>
+                <span>Planos</span>
+            </a>
+            <a href="#" class="nav-item" data-page="logs">
+                <i class="fas fa-list-alt"></i>
+                <span>Logs</span>
+            </a>
+            <a href="#" class="nav-item" data-page="configuracoes">
+                <i class="fas fa-cog"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="username">Admin</span>
+            </div>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-right">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notificationBadge">0</span>
+                </div>
+                <div class="user-menu">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Administrador</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-content" id="pageContent">
+            <!-- Dashboard Page -->
+            <div class="page active" id="page-dashboard">
+                <div class="page-header">
+                    <h2>Dashboard</h2>
+                    <p>Visão geral do sistema</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="statUsuarios">0</h3>
+                            <p>Total de Usuários</p>
+                            <span class="stat-change positive" id="statUsuariosChange">
+                                <i class="fas fa-arrow-up"></i> 0%
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="statAssinaturas">0</h3>
+                            <p>Assinaturas Ativas</p>
+                            <span class="stat-change positive" id="statAssinaturasChange">
+                                <i class="fas fa-arrow-up"></i> 0%
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="statPagamentos">0</h3>
+                            <p>Pagamentos Aprovados</p>
+                            <span class="stat-change positive" id="statPagamentosChange">
+                                <i class="fas fa-arrow-up"></i> 0%
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="statReceita">R$ 0,00</h3>
+                            <p>Receita Total</p>
+                            <span class="stat-change positive" id="statReceitaChange">
+                                <i class="fas fa-arrow-up"></i> 0%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Pagamentos por Mês</h3>
+                            <select id="chartPeriod" class="chart-select">
+                                <option value="7">Últimos 7 dias</option>
+                                <option value="30" selected>Últimos 30 dias</option>
+                                <option value="90">Últimos 90 dias</option>
+                            </select>
+                        </div>
+                        <canvas id="paymentsChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Status de Assinaturas</h3>
+                        </div>
+                        <canvas id="subscriptionsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-card">
+                    <div class="card-header">
+                        <h3>Atividade Recente</h3>
+                        <button class="btn-refresh" onclick="loadRecentActivity()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <!-- Activity items will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Usuários Page -->
+            <div class="page" id="page-usuarios">
+                <div class="page-header">
+                    <h2>Usuários</h2>
+                    <button class="btn btn-primary" onclick="showAddUserModal()">
+                        <i class="fas fa-plus"></i> Novo Usuário
+                    </button>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchUsers" placeholder="Buscar usuários..." onkeyup="filterUsers()">
+                        </div>
+                        <div class="table-filters">
+                            <select id="filterStatus" onchange="filterUsers()">
+                                <option value="">Todos os status</option>
+                                <option value="ativo">Ativo</option>
+                                <option value="inativo">Inativo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Telegram ID</th>
+                                    <th>WhatsApp</th>
+                                    <th>Assinatura</th>
+                                    <th>Cadastro</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-pagination" id="usersPagination">
+                        <!-- Pagination will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assinaturas Page -->
+            <div class="page" id="page-assinaturas">
+                <div class="page-header">
+                    <h2>Assinaturas</h2>
+                    <div class="header-actions">
+                        <select id="filterAssinaturasStatus" onchange="loadAssinaturas()">
+                            <option value="">Todas</option>
+                            <option value="ativa">Ativas</option>
+                            <option value="vencida">Vencidas</option>
+                            <option value="cancelada">Canceladas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-container">
+                        <table class="data-table" id="assinaturasTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Usuário</th>
+                                    <th>Plano</th>
+                                    <th>Início</th>
+                                    <th>Vencimento</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assinaturasTableBody">
+                                <!-- Assinaturas will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagamentos Page -->
+            <div class="page" id="page-pagamentos">
+                <div class="page-header">
+                    <h2>Pagamentos</h2>
+                    <div class="header-actions">
+                        <select id="filterPagamentosStatus" onchange="loadPagamentos()">
+                            <option value="">Todos</option>
+                            <option value="aprovado">Aprovados</option>
+                            <option value="pendente">Pendentes</option>
+                            <option value="recusado">Recusados</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-container">
+                        <table class="data-table" id="pagamentosTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Usuário</th>
+                                    <th>Valor</th>
+                                    <th>TXID</th>
+                                    <th>Status</th>
+                                    <th>Data</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pagamentosTableBody">
+                                <!-- Pagamentos will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conteúdos Page -->
+            <div class="page" id="page-conteudos">
+                <div class="page-header">
+                    <h2>Conteúdos</h2>
+                    <button class="btn btn-primary" onclick="showUploadModal()">
+                        <i class="fas fa-upload"></i> Upload Conteúdo
+                    </button>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchConteudos" placeholder="Buscar conteúdos..." onkeyup="filterConteudos()">
+                        </div>
+                        <div class="table-filters">
+                            <select id="filterCategoria" onchange="filterConteudos()">
+                                <option value="">Todas as categorias</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="conteudosTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Categoria</th>
+                                    <th>Tamanho</th>
+                                    <th>Upload</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="conteudosTableBody">
+                                <!-- Conteúdos will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planos Page -->
+            <div class="page" id="page-planos">
+                <div class="page-header">
+                    <h2>Planos</h2>
+                    <button class="btn btn-primary" onclick="showAddPlanoModal()">
+                        <i class="fas fa-plus"></i> Novo Plano
+                    </button>
+                </div>
+
+                <div class="cards-grid" id="planosGrid">
+                    <!-- Planos cards will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Logs Page -->
+            <div class="page" id="page-logs">
+                <div class="page-header">
+                    <h2>Logs do Sistema</h2>
+                    <div class="header-actions">
+                        <select id="filterLogsTipo" onchange="loadLogs()">
+                            <option value="">Todos os tipos</option>
+                            <option value="info">Info</option>
+                            <option value="warning">Warning</option>
+                            <option value="error">Error</option>
+                            <option value="payment">Payment</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-container">
+                        <table class="data-table" id="logsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tipo</th>
+                                    <th>Mensagem</th>
+                                    <th>Usuário</th>
+                                    <th>Data</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody">
+                                <!-- Logs will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configurações Page -->
+            <div class="page" id="page-configuracoes">
+                <div class="page-header">
+                    <h2>Configurações</h2>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- Dados da Empresa -->
+                    <div class="settings-card">
+                        <h3><i class="fas fa-building"></i> Dados da Empresa</h3>
+                        <form id="empresaForm">
+                            <div class="form-group">
+                                <label>Nome da Empresa</label>
+                                <input type="text" id="empresaNome" class="form-control" placeholder="BOTVIX">
+                            </div>
+                            <div class="form-group">
+                                <label>WhatsApp de Suporte</label>
+                                <input type="text" id="empresaSuporte" class="form-control" placeholder="5511999999999">
+                                <small style="color: #94a3b8; font-size: 0.75rem;">Formato: DDD + Número (ex: 5511999999999)</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="empresaEmail" class="form-control" placeholder="contato@empresa.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Site</label>
+                                <input type="url" id="empresaSite" class="form-control" placeholder="https://www.empresa.com">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Salvar Dados da Empresa</button>
+                        </form>
+                    </div>
+
+                    <!-- Configurações Gerais -->
+                    <div class="settings-card">
+                        <h3><i class="fas fa-cog"></i> Configurações Gerais</h3>
+                        <form id="settingsForm">
+                            <div class="form-group">
+                                <label>Valor da Assinatura (R$)</label>
+                                <input type="number" step="0.01" id="assinaturaValor" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Duração da Assinatura (dias)</label>
+                                <input type="number" id="assinaturaDias" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Notificar antes (dias)</label>
+                                <input type="text" id="notificarDias" class="form-control" placeholder="3,1,0">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+                        </form>
+                    </div>
+
+                    <!-- Credenciais -->
+                    <div class="settings-card">
+                        <h3><i class="fas fa-key"></i> Status das Integrações</h3>
+                        <div class="credentials-info">
+                            <div class="credential-item">
+                                <i class="fas fa-paper-plane"></i>
+                                <div>
+                                    <strong>Telegram</strong>
+                                    <span id="telegramStatus" class="badge badge-success">Configurado</span>
+                                </div>
+                            </div>
+                            <div class="credential-item">
+                                <i class="fas fa-credit-card"></i>
+                                <div>
+                                    <strong>Efipay</strong>
+                                    <span id="efipayStatus" class="badge badge-success">Configurado</span>
+                                </div>
+                            </div>
+                            <div class="credential-item">
+                                <i class="fab fa-whatsapp"></i>
+                                <div>
+                                    <strong>WhatsApp</strong>
+                                    <span id="whatsappStatus" class="badge badge-warning">Verificando...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enviar Notificação -->
+                    <div class="settings-card">
+                        <h3><i class="fas fa-bullhorn"></i> Enviar Notificação</h3>
+                        <form id="notificacaoForm">
+                            <div class="form-group">
+                                <label>Tipo de Notificação</label>
+                                <select id="notificacaoTipo" class="form-control">
+                                    <option value="geral">Geral</option>
+                                    <option value="conteudo">Novo Conteúdo</option>
+                                    <option value="promocao">Promoção</option>
+                                    <option value="importante">Importante</option>
+                                    <option value="anuncio">Anúncio</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Título</label>
+                                <input type="text" id="notificacaoTitulo" class="form-control" placeholder="Título da notificação">
+                            </div>
+                            <div class="form-group">
+                                <label>Mensagem</label>
+                                <textarea id="notificacaoMensagem" class="form-control" rows="4" placeholder="Conteúdo da notificação"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Enviar para Todos
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Enviar Promoção -->
+                    <div class="settings-card">
+                        <h3><i class="fas fa-gift"></i> Enviar Promoção</h3>
+                        <form id="promocaoForm">
+                            <div class="form-group">
+                                <label>Título da Promoção</label>
+                                <input type="text" id="promocaoTitulo" class="form-control" placeholder="Promoção Especial!">
+                            </div>
+                            <div class="form-group">
+                                <label>Descrição</label>
+                                <textarea id="promocaoDescricao" class="form-control" rows="3" placeholder="Descreva a promoção"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Desconto (%)</label>
+                                <input type="number" step="0.01" id="promocaoDesconto" class="form-control" placeholder="10">
+                            </div>
+                            <div class="form-group">
+                                <label>Válido até</label>
+                                <input type="date" id="promocaoValidoAte" class="form-control">
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-gift"></i> Enviar Promoção
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload de Conteúdo</h3>
+                <button class="modal-close" onclick="closeModal('uploadModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Nome do Conteúdo</label>
+                        <input type="text" id="conteudoNome" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Descrição</label>
+                        <textarea id="conteudoDescricao" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <input type="text" id="conteudoCategoria" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Arquivo</label>
+                        <input type="file" id="conteudoArquivo" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Plano Modal -->
+    <div class="modal" id="addPlanoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Novo Plano</h3>
+                <button class="modal-close" onclick="closeModal('addPlanoModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="planoForm">
+                    <div class="form-group">
+                        <label>Nome</label>
+                        <input type="text" id="planoNome" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Descrição</label>
+                        <textarea id="planoDescricao" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" step="0.01" id="planoValor" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Duração (dias)</label>
+                        <input type="number" id="planoDias" class="form-control" value="30" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Criar Plano</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
